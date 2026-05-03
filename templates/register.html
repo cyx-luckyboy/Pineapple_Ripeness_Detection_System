@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 菠萝成熟度检测系统{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>📝 注册</h1>
+            <p>创建新账户</p>
+        </div>
+        
+        <form id="register-form">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" placeholder="3-20个字符" required minlength="3" maxlength="20">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">邮箱（可选）</label>
+                <input type="email" id="email" name="email" placeholder="用于找回密码">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" placeholder="至少6个字符" required minlength="6">
+            </div>
+            
+            <div class="form-group">
+                <label for="password2">确认密码</label>
+                <input type="password" id="password2" name="password2" placeholder="再次输入密码" required>
+            </div>
+            
+            <div class="btn-group" style="margin-top: 25px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">注册</button>
+                <a href="/login" class="btn btn-outline">返回登录</a>
+            </div>
+        </form>
+        
+        <div class="auth-footer">
+            <p>已有账户？<a href="/login">立即登录</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const password2 = document.getElementById('password2').value;
+    
+    if (password !== password2) {
+        showToast('两次密码不一致', 'error');
+        return;
+    }
+    
+    try {
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, email, password })
+        });
+        
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+            showToast('注册成功！请登录', 'success');
+            setTimeout(() => window.location.href = '/login', 1500);
+        } else {
+            showToast(data.error || '注册失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误', 'error');
+    }
+});
+</script>
+{% endblock %}

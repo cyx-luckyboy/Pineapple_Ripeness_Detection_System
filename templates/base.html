@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}菠萝成熟度检测系统{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            🍍 菠萝成熟度检测系统
+        </div>
+        <div class="navbar-menu">
+            <a href="/" class="nav-btn {% if active_page == 'home' %}active{% endif %}">🏠 首页</a>
+            <a href="/upload" class="nav-btn {% if active_page == 'upload' %}active{% endif %}">上传检测</a>
+            <a href="/history" class="nav-btn {% if active_page == 'history' %}active{% endif %}">📋 历史</a>
+            <a href="/help" class="nav-btn {% if active_page == 'help' %}active{% endif %}">❓ 帮助</a>
+        </div>
+        <div class="navbar-user" id="user-nav"></div>
+    </nav>
+    
+    <!-- 主要内容 -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- 页脚 -->
+    <footer>
+        <p>🍍 菠萝成熟度检测系统 v2.0 | 基于 YOLOv8n 轻量化模型</p>
+        <p>毕业设计项目 | <span id="current-year"></span></p>
+    </footer>
+    
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+    
+    <!-- 通用JS -->
+    <script>
+        // Toast提示
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        // 检查登录状态
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/auth/current_user');
+                const data = await res.json();
+                if (data.status === 'success') {
+                    document.getElementById('user-nav').innerHTML = `
+                        <a href="/user/profile" class="nav-btn">👤 ${data.user.username}</a>
+                        <a href="#" onclick="logout()" class="nav-btn">🚪 退出</a>
+                    `;
+                    return data.user;
+                } else {
+                    document.getElementById('user-nav').innerHTML = `
+                        <a href="/login" class="nav-btn">🔐 登录</a>
+                    `;
+                    return null;
+                }
+            } catch (e) {
+                document.getElementById('user-nav').innerHTML = `
+                    <a href="/login" class="nav-btn">🔐 登录</a>
+                `;
+                return null;
+            }
+        }
+        
+        // 登出
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                window.location.href = '/login';
+            } catch (e) {
+                showToast('退出失败', 'error');
+            }
+        }
+        
+        // 格式化时间（SQLite CURRENT_TIMESTAMP 为 UTC；按 UTC 解析再显示为本地时区）
+        function formatTime(timestamp) {
+            if (timestamp == null || timestamp === '') return '';
+            const s = String(timestamp).trim();
+            const sqliteUtc = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+            const date = sqliteUtc.test(s)
+                ? new Date(s.replace(' ', 'T') + 'Z')
+                : new Date(s);
+            if (Number.isNaN(date.getTime())) return s;
+            return date.toLocaleString('zh-CN');
+        }
+
+        // 动态年份
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // 统一渲染右上角用户信息（首页也需要）
+        document.addEventListener('DOMContentLoaded', () => { checkAuth(); });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

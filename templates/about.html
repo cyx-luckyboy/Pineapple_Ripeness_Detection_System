@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}关于系统 - 菠萝成熟度检测系统{% endblock %}
+
+{% block active_page %}about{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>ℹ️ 关于系统</h1>
+        <p>了解菠萝成熟度检测系统</p>
+    </div>
+    
+    <div class="page-body">
+        <!-- 项目介绍 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📋 项目介绍</span>
+            </div>
+            <div style="line-height: 2;">
+                <p>🍍 <strong>菠萝成熟度检测系统</strong>是一个基于深度学习的智能检测平台</p>
+                <p>🔬 系统采用 <strong>YOLOv8n</strong> 目标检测算法，能够快速、准确地识别菠萝的成熟度</p>
+                <p>💻 本系统为<strong>毕业设计项目</strong>，旨在探索深度学习在农业领域的应用</p>
+            </div>
+        </div>
+        
+        <!-- 技术架构 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🛠️ 技术架构</span>
+            </div>
+            <table>
+                <tr>
+                    <td style="width: 150px;"><strong>前端框架</strong></td>
+                    <td>HTML5 + CSS3 + JavaScript</td>
+                </tr>
+                <tr>
+                    <td><strong>后端框架</strong></td>
+                    <td>Python Flask</td>
+                </tr>
+                <tr>
+                    <td><strong>深度学习</strong></td>
+                    <td>YOLOv8n (Ultralytics)</td>
+                </tr>
+                <tr>
+                    <td><strong>数据库</strong></td>
+                    <td>SQLite</td>
+                </tr>
+                <tr>
+                    <td><strong>模型框架</strong></td>
+                    <td>PyTorch</td>
+                </tr>
+                <tr>
+                    <td><strong>部署方式</strong></td>
+                    <td>Web (Flask内置服务器)</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- 模型性能 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📊 模型性能</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="count">92.2%</div>
+                    <div class="label">mAP@0.5</div>
+                </div>
+                <div class="stat-card">
+                    <div class="count">87.5%</div>
+                    <div class="label">Precision</div>
+                </div>
+                <div class="stat-card">
+                    <div class="count">84.3%</div>
+                    <div class="label">Recall</div>
+                </div>
+                <div class="stat-card">
+                    <div class="count">18MB</div>
+                    <div class="label">模型大小</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- YOLOv8n 介绍 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🔬 YOLOv8n 简介</span>
+            </div>
+            <div style="line-height: 2;">
+                <p><strong>YOLOv8n</strong> 是 Ultralytics 公司发布的 YOLOv8 系列中最轻量的版本</p>
+                <p>🎯 <strong>Nano版本</strong>：参数量最小，适合移动端和边缘设备部署</p>
+                <p>⚡ <strong>速度快</strong>：比上一代 YOLOv5n 快约 20%</p>
+                <p>📈 <strong>精度高</strong>：在 MS COCO 数据集上达到优秀的 AP 指标</p>
+                <p>🔧 <strong>易训练</strong>：支持 PyTorch、ONNX、TensorRT 等多种部署格式</p>
+            </div>
+        </div>
+        
+        <!-- 项目信息 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📝 项目信息</span>
+            </div>
+            <table>
+                <tr>
+                    <td style="width: 150px;"><strong>项目名称</strong></td>
+                    <td>基于深度学习理论的菠萝成熟度识别方法研究</td>
+                </tr>
+                <tr>
+                    <td><strong>项目类型</strong></td>
+                    <td>本科毕业设计</td>
+                </tr>
+                <tr>
+                    <td><strong>核心技术</strong></td>
+                    <td>目标检测、深度学习、计算机视觉</td>
+                </tr>
+                <tr>
+                    <td><strong>开发时间</strong></td>
+                    <td>2024年</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{
+  "history": [
+    {
+      "id": "55b7dfe3",
+      "filename": "images164_jpg.rf.dcf4287a8bb27042a606a8e0ab50d5e9.jpg",
+      "type": "图片",
+      "detections": 2,
+      "results": {
+        "ripe": 0,
+        "semi_ripe": 1,
+        "unripe": 1
+      },
+      "thumbnail": "/static/thumbnails/thumb_20260413_230724_55b7dfe3.jpg",
+      "output": "/static/results/result_20260413_230724_55b7dfe3.jpg",
+      "timestamp": "2026-04-13 23:07:25"
+    },
+    {
+      "id": "cd24eb83",
+      "filename": "images92_jpg.rf.a0a495bea9b8e68244716bdd019dad17.jpg",
+      "type": "图片",
+      "detections": 11,
+      "results": {
+        "ripe": 0,
+        "semi_ripe": 10,
+        "unripe": 1
+      },
+      "thumbnail": "/static/thumbnails/thumb_20260413_230724_cd24eb83.jpg",
+      "output": "/static/results/result_20260413_230724_cd24eb83.jpg",
+      "timestamp": "2026-04-13 23:07:24"
+    },
+    {
+      "id": "c36b1180",
+      "filename": "2.jpg",
+      "type": "图片",
+      "detections": 4,
+      "results": {
+        "ripe": 0,
+        "semi_ripe": 0,
+        "unripe": 4
+      },
+      "thumbnail": "/static/thumbnails/thumb_20260413_230640_c36b1180.jpg",
+      "output": "/static/results/result_20260413_230640_c36b1180.jpg",
+      "timestamp": "2026-04-13 23:06:41"
+    },
+    {
+      "id": "7b9fd113",
+      "filename": "1.jpg",
+      "type": "图片",
+      "detections": 1,
+      "results": {
+        "ripe": 0,
+        "semi_ripe": 0,
+        "unripe": 1
+      },
+      "thumbnail": "/static/thumbnails/thumb_20260413_230530_7b9fd113.jpg",
+      "output": "/static/results/result_20260413_230530_7b9fd113.jpg",
+      "timestamp": "2026-04-13 23:05:31"
+    },
+    {
+      "id": "354344f7",
+      "filename": "images117_jpg.rf.81da95c23468123f52d3b5c544e8152a.jpg",
+      "type": "图片",
+      "detections": 2,
+      "results": {
+        "ripe": 0,
+        "semi_ripe": 0,
+        "unripe": 2
+      },
+      "thumbnail": "/static/thumbnails/thumb_20260413_230301_354344f7.jpg",
+      "output": "/static/results/result_20260413_230301_354344f7.jpg",
+      "timestamp": "2026-04-13 23:03:02"
+    }
+  ]
+}

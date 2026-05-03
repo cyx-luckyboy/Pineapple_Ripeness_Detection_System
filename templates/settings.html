@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}设置 - 菠萝成熟度检测系统{% endblock %}
+
+{% block active_page %}settings{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>⚙️ 参数设置</h1>
+        <p>调整检测模型参数</p>
+    </div>
+    
+    <div class="page-body">
+        <!-- 模型设置 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🤖 模型参数</span>
+            </div>
+            <div class="settings-section">
+                <div class="form-group">
+                    <label for="default-conf">默认置信度阈值</label>
+                    <div class="slider-container">
+                        <input type="range" id="default-conf" min="0.05" max="0.9" step="0.05" value="0.25">
+                        <span class="slider-value" id="conf-display">0.25</span>
+                    </div>
+                    <small style="color: #888;">
+                        阈值越低 → 检测越敏感（可能产生更多误检）<br>
+                        阈值越高 → 检测越严格（可能漏检部分目标）
+                    </small>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 15px;">推荐阈值</h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-outline" onclick="setConf(0.15)">宽松 (0.15)</button>
+                        <button class="btn btn-primary" onclick="setConf(0.25)">标准 (0.25)</button>
+                        <button class="btn btn-outline" onclick="setConf(0.40)">严格 (0.40)</button>
+                        <button class="btn btn-outline" onclick="setConf(0.60)">非常严格 (0.60)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 显示设置 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">👁️ 显示设置</span>
+            </div>
+            <div class="settings-section">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="show-labels" checked> 显示类别标签
+                    </label>
+                    <small style="color: #888; margin-left: 25px;">在检测框上方显示"成熟"、"半成熟"等文字</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="show-confidence" checked> 显示置信度数值
+                    </label>
+                    <small style="color: #888; margin-left: 25px;">显示如"0.92"的置信度百分比</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="show-bbox" checked> 显示边界框
+                    </label>
+                    <small style="color: #888; margin-left: 25px;">显示菠萝的检测边框</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 模型信息 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📦 模型信息</span>
+            </div>
+            <div class="settings-section">
+                <table>
+                    <tr>
+                        <td style="width: 150px;"><strong>模型名称</strong></td>
+                        <td>YOLOv8n</td>
+                    </tr>
+                    <tr>
+                        <td><strong>模型路径</strong></td>
+                        <td id="model-path">加载中...</td>
+                    </tr>
+                    <tr>
+                        <td><strong>输入尺寸</strong></td>
+                        <td>640 × 640</td>
+                    </tr>
+                    <tr>
+                        <td><strong>模型大小</strong></td>
+                        <td>约 18 MB</td>
+                    </tr>
+                    <tr>
+                        <td><strong>训练mAP</strong></td>
+                        <td>92.2% (mAP@0.5)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>检测类别</strong></td>
+                        <td>成熟、半成熟、未成熟</td>
+                    </tr>
+                    <tr>
+                        <td><strong>加载状态</strong></td>
+                        <td id="model-status">加载中...</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 保存按钮 -->
+        <div class="btn-group" style="margin-top: 20px;">
+            <button class="btn btn-primary" onclick="saveSettings()">
+                💾 保存设置
+            </button>
+            <button class="btn btn-outline" onclick="resetSettings()">
+                🔄 恢复默认
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 加载设置
+function loadSettings() {
+    const settings = JSON.parse(localStorage.getItem('pineapple_settings') || '{}');
+    
+    document.getElementById('default-conf').value = settings.conf_threshold || 0.25;
+    document.getElementById('conf-display').textContent = settings.conf_threshold || 0.25;
+    document.getElementById('show-labels').checked = settings.show_labels !== false;
+    document.getElementById('show-confidence').checked = settings.show_conf !== false;
+    document.getElementById('show-bbox').checked = settings.show_bbox !== false;
+}
+
+function setConf(value) {
+    document.getElementById('default-conf').value = value;
+    document.getElementById('conf-display').textContent = value.toFixed(2);
+}
+
+function saveSettings() {
+    const settings = {
+        conf_threshold: parseFloat(document.getElementById('default-conf').value),
+        show_labels: document.getElementById('show-labels').checked,
+        show_conf: document.getElementById('show-confidence').checked,
+        show_bbox: document.getElementById('show-bbox').checked
+    };
+    
+    localStorage.setItem('pineapple_settings', JSON.stringify(settings));
+    showToast('设置已保存！', 'success');
+}
+
+function resetSettings() {
+    localStorage.removeItem('pineapple_settings');
+    loadSettings();
+    showToast('已恢复默认设置', 'success');
+}
+
+// 滑块实时更新
+document.getElementById('default-conf').addEventListener('input', (e) => {
+    document.getElementById('conf-display').textContent = parseFloat(e.target.value).toFixed(2);
+});
+
+// 加载模型信息
+async function loadModelInfo() {
+    try {
+        const res = await fetch('/api/model/status');
+        const data = await res.json();
+        
+        if (data.loaded) {
+            document.getElementById('model-path').textContent = data.model_path;
+            document.getElementById('model-status').innerHTML = '<span style="color: #4CAF50;">✅ 已加载</span>';
+        } else {
+            document.getElementById('model-status').innerHTML = '<span style="color: #f44336;">❌ 未加载</span>';
+        }
+    } catch (e) {
+        document.getElementById('model-status').textContent = '加载失败';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await checkAuth();
+    loadSettings();
+    loadModelInfo();
+});
+</script>
+{% endblock %}

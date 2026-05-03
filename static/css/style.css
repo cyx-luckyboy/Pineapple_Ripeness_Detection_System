@@ -1,0 +1,791 @@
+/* ========================================
+   🍍 菠萝检测系统 - 统一样式
+   ======================================== */
+
+:root {
+    --primary: #FF6B6B;
+    --secondary: #667eea;
+    --success: #4CAF50;
+    --warning: #FF9800;
+    --danger: #f44336;
+    --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --card-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg-gradient);
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========================================
+   🧭 导航栏
+   ======================================== */
+.navbar {
+    background: linear-gradient(135deg, #FF6B6B 0%, #EE5A24 100%);
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar-brand {
+    font-size: 1.4em;
+    font-weight: bold;
+}
+
+.navbar-menu {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+}
+
+.navbar-user {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.nav-btn {
+    padding: 10px 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    font-size: 0.95em;
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.nav-btn.active {
+    background: white;
+    color: #FF6B6B;
+    border-color: white;
+}
+
+/* ========================================
+   📦 主体布局
+   ======================================== */
+.main-content {
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+}
+
+.page-header {
+    background: linear-gradient(135deg, #FF6B6B 0%, #EE5A24 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.page-header h1 {
+    font-size: 2em;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    opacity: 0.9;
+}
+
+.page-body {
+    padding: 30px;
+}
+
+/* ========================================
+   📊 卡片组件
+   ======================================== */
+.card {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.card-title {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #333;
+}
+
+/* ========================================
+   📈 统计卡片
+   ======================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-card.ripe { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); }
+.stat-card.semi-ripe { background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); }
+.stat-card.unripe { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); }
+
+.stat-card .count {
+    font-size: 2.5em;
+    font-weight: bold;
+}
+
+.stat-card .label {
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+/* ========================================
+   🔘 按钮
+   ======================================== */
+.btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-primary { background: linear-gradient(135deg, #FF6B6B 0%, #EE5A24 100%); color: white; }
+.btn-secondary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+.btn-success { background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%); color: white; }
+.btn-danger { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); color: white; }
+.btn-outline { background: transparent; border: 2px solid #FF6B6B; color: #FF6B6B; }
+.btn-outline:hover { background: #FF6B6B; color: white; }
+
+.btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ========================================
+   📝 表单
+   ======================================== */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #FF6B6B;
+}
+
+/* ========================================
+   📋 表格
+   ======================================== */
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+tr:hover { background: #f8f9fa; }
+
+/* ========================================
+   📤 上传区域
+   ======================================== */
+.upload-area {
+    border: 3px dashed #dee2e6;
+    border-radius: 15px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: #fafafa;
+}
+
+.upload-area:hover {
+    border-color: #FF6B6B;
+    background: #fff5f5;
+}
+
+.upload-area.dragover {
+    border-color: #FF6B6B;
+    background: #fff5f5;
+}
+
+.upload-icon {
+    font-size: 4em;
+    margin-bottom: 15px;
+}
+
+.upload-hint {
+    color: #888;
+    font-size: 0.9em;
+    margin-top: 10px;
+}
+
+/* ========================================
+   🖼️ 结果对比
+   ======================================== */
+.result-comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.result-panel {
+    background: #f8f9fa;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.result-panel h4 {
+    padding: 15px;
+    background: #e9ecef;
+    margin: 0;
+    font-size: 1em;
+}
+
+.result-panel img {
+    width: 100%;
+    display: block;
+}
+
+/* ========================================
+   🎯 检测详情
+   ======================================== */
+.detection-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.detection-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.detection-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    margin-right: 12px;
+}
+
+.color-ripe { background: #4CAF50; }
+.color-semi-ripe { background: #FF9800; }
+.color-unripe { background: #f44336; }
+
+.detection-info { flex: 1; }
+.detection-name { font-weight: 600; }
+.detection-confidence { font-size: 0.85em; color: #666; }
+.detection-bbox { font-size: 0.8em; color: #888; background: #f0f0f0; padding: 4px 8px; border-radius: 4px; }
+
+/* ========================================
+   📜 历史记录
+   ======================================== */
+.history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.history-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.history-card:hover {
+    transform: translateY(-5px);
+}
+
+.history-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.history-card-body {
+    padding: 15px;
+}
+
+.history-card-body .filename {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-card-body .meta {
+    font-size: 0.85em;
+    color: #888;
+    margin-top: 5px;
+}
+
+.history-card-delete {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(244, 67, 54, 0.9);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.history-card:hover .history-card-delete { opacity: 1; }
+
+/* ========================================
+   ⚙️ 设置面板
+   ======================================== */
+.settings-section {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.settings-section h3 {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.slider-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.slider-container input[type="range"] {
+    flex: 1;
+}
+
+.slider-value {
+    min-width: 50px;
+    text-align: center;
+    font-weight: bold;
+    color: #FF6B6B;
+}
+
+/* ========================================
+   🔄 加载动画
+   ======================================== */
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #e9ecef;
+    border-top-color: #FF6B6B;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 40px auto;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+/* ========================================
+   📱 Toast提示
+   ======================================== */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #333;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 2000;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: #4CAF50; }
+.toast.error { background: #f44336; }
+.toast.warning { background: #FF9800; }
+
+/* ========================================
+   🎨 认证页面
+   ======================================== */
+.auth-container {
+    max-width: 400px;
+    margin: 50px auto;
+}
+
+.auth-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: var(--card-shadow);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-header h1 {
+    font-size: 1.8em;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.auth-header p {
+    color: #666;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #666;
+}
+
+.auth-footer a {
+    color: #FF6B6B;
+    text-decoration: none;
+}
+
+/* ========================================
+   📖 帮助页面
+   ======================================== */
+.help-section {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.help-section h2 {
+    color: #FF6B6B;
+    margin-bottom: 15px;
+}
+
+.help-section ol {
+    padding-left: 25px;
+}
+
+.help-section li {
+    margin-bottom: 10px;
+    line-height: 1.8;
+}
+
+/* ========================================
+   📱 响应式
+   ======================================== */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+    }
+    
+    .navbar-menu {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .nav-btn {
+        padding: 8px 12px;
+        font-size: 0.85em;
+    }
+    
+    .main-content {
+        margin: 15px auto;
+        padding: 0 10px;
+    }
+    
+    .page-body { padding: 20px; }
+    
+    .result-comparison {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ========================================
+   页脚
+   ======================================== */
+footer {
+    background: #f5f5f5;
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    margin-top: auto;
+}
+
+footer p {
+    margin: 5px 0;
+}
+
+/* ========================================
+   ✨ 微交互动画
+   ======================================== */
+.page-body .card {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-body .card:nth-child(1) { animation-delay: 0.05s; }
+.page-body .card:nth-child(2) { animation-delay: 0.1s; }
+.page-body .card:nth-child(3) { animation-delay: 0.15s; }
+.page-body .card:nth-child(4) { animation-delay: 0.2s; }
+
+.card {
+    transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.18);
+}
+
+/* 历史卡片悬停放大 */
+.history-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.history-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+}
+
+/* 导航按钮点击效果 */
+.nav-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s, height 0.4s;
+}
+
+.nav-btn:active::after {
+    width: 200px;
+    height: 200px;
+}
+
+/* 上传区域动态边框 */
+.upload-area {
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+    border-color: #FF6B6B;
+    background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+/* 统计数字动画 */
+.stat-card .count {
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover .count {
+    transform: scale(1.1);
+}
+
+/* 检测项目悬浮 */
+.detection-item {
+    transition: all 0.2s ease;
+}
+
+.detection-item:hover {
+    background: #f0f4ff;
+    transform: translateX(5px);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+}
+
+/* 模态框入场 */
+#detail-modal {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Toast 左边弹出 */
+.toast {
+    animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* 加载动画 */
+.spinner {
+    animation: spin 0.8s linear infinite, fadeIn 0.3s ease;
+}
+
+/* 进度条效果 */
+input[type="range"] {
+    -webkit-appearance: none;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(to right, #FF6B6B, #667eea);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #FF6B6B;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}

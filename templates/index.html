@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}🍍 菠萝成熟度检测系统 - 首页{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🍍 菠萝成熟度检测系统</h1>
+        <p>基于 YOLOv8n 轻量化模型的实时检测与分类</p>
+    </div>
+    
+    <div class="page-body">
+        <!-- 系统状态 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">📊 系统状态</span>
+                <span class="status-badge success" id="model-status">加载中...</span>
+            </div>
+            <div class="stats-grid" style="margin-top: 15px;">
+                <div class="stat-card">
+                    <div class="count" id="stat-total">-</div>
+                    <div class="label">总检测数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="count" id="stat-today">-</div>
+                    <div class="label">今日检测</div>
+                </div>
+                <div class="stat-card ripe">
+                    <div class="count" id="stat-ripe">-</div>
+                    <div class="label">成熟菠萝</div>
+                </div>
+                <div class="stat-card semi-ripe">
+                    <div class="count" id="stat-semi">-</div>
+                    <div class="label">半成熟</div>
+                </div>
+                <div class="stat-card unripe">
+                    <div class="count" id="stat-unripe">-</div>
+                    <div class="label">未成熟</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 功能入口 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">✨ 功能入口</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+                <a href="/upload?mode=image" class="btn btn-primary" style="padding: 25px; text-align: center; flex-direction: column;">
+                    <span style="font-size: 2em;">🖼️</span>
+                    <span style="font-size: 1.1em; margin-top: 10px;">图片检测</span>
+                    <span style="font-size: 0.85em; opacity: 0.8; margin-top: 5px;">JPG、PNG</span>
+                </a>
+                <a href="/upload?mode=video" class="btn btn-primary" style="padding: 25px; text-align: center; flex-direction: column;">
+                    <span style="font-size: 2em;">🎬</span>
+                    <span style="font-size: 1.1em; margin-top: 10px;">视频检测</span>
+                    <span style="font-size: 0.85em; opacity: 0.8; margin-top: 5px;">MP4、AVI</span>
+                </a>
+                <a href="/camera" class="btn btn-success" style="padding: 25px; text-align: center; flex-direction: column;">
+                    <span style="font-size: 2em;">📷</span>
+                    <span style="font-size: 1.1em; margin-top: 10px;">摄像头检测</span>
+                    <span style="font-size: 0.85em; opacity: 0.8; margin-top: 5px;">实时识别</span>
+                </a>
+                <a href="/history" class="btn btn-secondary" style="padding: 25px; text-align: center; flex-direction: column;">
+                    <span style="font-size: 2em;">📋</span>
+                    <span style="font-size: 1.1em; margin-top: 10px;">检测历史</span>
+                    <span style="font-size: 0.85em; opacity: 0.8; margin-top: 5px;">历史记录</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- 模型介绍 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🔬 技术介绍</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; line-height: 2;">
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <p>🍍 <strong>YOLOv8n</strong> — Ultralytics 最新一代 YOLO 模型最轻量版本</p>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <p>⚡ <strong>速度快</strong> — 推理速度极快，适合实时检测场景</p>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <p>📦 <strong>体积小</strong> — 模型文件约 18MB，易于部署</p>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <p>🎯 <strong>精度高</strong> — 在菠萝成熟度数据集上达到 <span id="index-map">93.6%</span> mAP@0.5</p>
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <p>📱 <strong>易部署</strong> — 支持 Web、边缘设备等多种部署方式</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 识别效果展示 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🎨 识别效果展示</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px;">
+                <div style="text-align: center;">
+                    <div style="background: #E8F5E9; border-radius: 12px; padding: 20px; margin-bottom: 10px;">
+                        <div style="font-size: 2.5em; margin-bottom: 5px;">🟢</div>
+                        <strong style="color: #2E7D32;">成熟</strong>
+                        <div style="font-size: 0.85em; color: #666; margin-top: 5px;">果皮呈金黄色<br>叶片基部成熟</div>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="background: #FFF3E0; border-radius: 12px; padding: 20px; margin-bottom: 10px;">
+                        <div style="font-size: 2.5em; margin-bottom: 5px;">🟠</div>
+                        <strong style="color: #E65100;">半成熟</strong>
+                        <div style="font-size: 0.85em; color: #666; margin-top: 5px;">果皮开始转色<br>即将可食用</div>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="background: #FFEBEE; border-radius: 12px; padding: 20px; margin-bottom: 10px;">
+                        <div style="font-size: 2.5em; margin-bottom: 5px;">🔴</div>
+                        <strong style="color: #C62828;">未成熟</strong>
+                        <div style="font-size: 0.85em; color: #666; margin-top: 5px;">果皮青绿色<br>需要继续储存</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快速链接 -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🔗 快速链接</span>
+            </div>
+            <div class="btn-group">
+                <a href="/help" class="btn btn-secondary">📖 使用说明</a>
+                <a href="/about" class="btn btn-secondary">ℹ️ 关于系统</a>
+                {% if not session.user_id %}
+                    <a href="/login" class="btn btn-primary">🔐 登录系统</a>
+                    <a href="/register" class="btn btn-outline">📝 注册</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadStats() {
+    try {
+        // 获取模型状态
+        const modelRes = await fetch('/api/model/status');
+        const modelData = await modelRes.json();
+        const statusEl = document.getElementById('model-status');
+        
+        if (modelData.loaded) {
+            statusEl.textContent = '✅ 模型已加载';
+            statusEl.className = 'status-badge success';
+        } else {
+            statusEl.textContent = '❌ 模型未加载';
+            statusEl.className = 'status-badge error';
+        }
+        
+        // 获取用户统计
+        const statsRes = await fetch('/api/stats');
+        const statsData = await statsRes.json();
+        
+        if (statsData.status === 'success') {
+            const s = statsData.stats;
+            document.getElementById('stat-total').textContent = s.total;
+            document.getElementById('stat-today').textContent = s.today;
+            document.getElementById('stat-ripe').textContent = s.ripe;
+            document.getElementById('stat-semi').textContent = s.semi_ripe;
+            document.getElementById('stat-unripe').textContent = s.unripe;
+        }
+    } catch (e) {
+        console.error('加载状态失败:', e);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadStats);
+</script>
+{% endblock %}

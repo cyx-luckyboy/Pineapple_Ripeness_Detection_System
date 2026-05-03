@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍍 菠萝成熟度检测系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body {
+            display: block;
+            padding-top: 0;
+        }
+        
+        .container {
+            max-width: 1000px;
+            padding: 0;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header-section h1 {
+            font-size: 2.5em;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .header-section .subtitle {
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .status-card {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .status-online {
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-offline {
+            background: #f44336;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .info-section {
+            margin-bottom: 25px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .address {
+            font-family: monospace;
+            font-size: 1.2em;
+            background: #333;
+            color: #4CAF50;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .feature h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .feature p {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .instructions {
+            background: #fff8e1;
+            border-left: 4px solid #FF9800;
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin: 20px 0;
+        }
+        
+        ol {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        
+        li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .alert {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+            color: #c62828;
+        }
+        
+        .success {
+            background: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            color: #2e7d32;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* 功能入口卡片 */
+        .entry-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .entry-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        
+        .entry-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .entry-card .icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        
+        .entry-card h3 {
+            color: #333;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+        
+        .entry-card p {
+            color: #666;
+            font-size: 0.95em;
+        }
+        
+        .entry-card .arrow {
+            margin-top: 15px;
+            font-size: 1.5em;
+            color: #FF6B6B;
+        }
+        
+        @media (max-width: 768px) {
+            .header-section h1 {
+                font-size: 2em;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                🍍 菠萝成熟度检测系统
+            </div>
+            <div class="navbar-menu">
+                <a href="/" class="nav-btn active">
+                    🏠 首页
+                </a>
+                <a href="/upload" class="nav-btn">
+                    📤 上传检测
+                </a>
+            </div>
+        </nav>
+        
+        <div class="main-content">
+            <div class="header-section">
+                <h1>🍍 菠萝成熟度检测系统</h1>
+                <div class="subtitle">基于深度学习的实时检测与分类</div>
+            </div>
+            
+            <div class="status-card">
+                <div class="status-indicator">
+                    <div class="status-dot status-online"></div>
+                    <h2>系统状态: 运行中</h2>
+                </div>
+                <p>模型: pineapple_thesis2 (mAP@0.5 = 92.2%) | 3个成熟度类别</p>
+            </div>
+            
+            <!-- 功能入口卡片 -->
+            <div class="entry-cards">
+                <a href="/" class="entry-card" onclick="switchTab('camera')">
+                    <div class="icon">📷</div>
+                    <h3>实时视频流检测</h3>
+                    <p>使用摄像头实时检测菠萝成熟度</p>
+                    <div class="arrow">→</div>
+                </a>
+                
+                <a href="/upload" class="entry-card">
+                    <div class="icon">📤</div>
+                    <h3>图片/视频上传检测</h3>
+                    <p>上传图片或视频文件进行检测</p>
+                    <div class="arrow">→</div>
+                </a>
+            </div>
+            
+            <div class="info-section">
+                <h2>📋 访问信息</h2>
+                <div class="info-box">
+                    <p><strong>主页地址:</strong></p>
+                    <div class="address">http://localhost:5000</div>
+                    <p><strong>上传检测:</strong></p>
+                    <div class="address">http://localhost:5000/upload</div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>✨ 系统功能</h2>
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">📷</div>
+                        <h3>实时视频流</h3>
+                        <p>摄像头实时画面</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">🔍</div>
+                        <h3>菠萝检测</h3>
+                        <p>成熟度识别</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">📊</div>
+                        <h3>统计信息</h3>
+                        <p>实时数据展示</p>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">💾</div>
+                        <h3>截图保存</h3>
+                        <p>检测结果保存</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>📖 使用说明</h2>
+                <div class="instructions">
+                    <ol>
+                        <li><strong>实时检测:</strong> 在主页使用摄像头实时检测菠萝成熟度</li>
+                        <li><strong>上传检测:</strong> 点击"上传检测"标签页，上传图片或视频文件</li>
+                        <li><strong>查看结果:</strong> 检测结果会显示边界框和成熟度类别</li>
+                        <li><strong>颜色说明:</strong> 🟢 成熟 | 🟡 半成熟 | 🔴 未成熟</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-success" onclick="openInBrowser()">🌐 在浏览器中打开</button>
+                <a href="/upload" class="btn btn-primary">📤 上传检测</a>
+            </div>
+            
+            <div class="info-box success" id="status-message" style="display: none;">
+            </div>
+            
+            <footer>
+                <p>菠萝成熟度检测系统 v2.0 | 技术支持: OpenClaw AI</p>
+                <p>当前时间: <span id="current-time"></span></p>
+            </footer>
+        </div>
+    </div>
+    
+    <script>
+        // 更新当前时间
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // 在浏览器中打开
+        function openInBrowser() {
+            const url = 'http://localhost:5000';
+            window.open(url, '_blank');
+        }
+        
+        // 显示状态消息
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('status-message');
+            messageDiv.innerHTML = text;
+            messageDiv.className = 'info-box ' + (type === 'success' ? 'success' : 'alert');
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+        });
+    </script>
+</body>
+</html>

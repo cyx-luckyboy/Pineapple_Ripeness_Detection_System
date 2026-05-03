@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}检测历史 - 菠萝成熟度检测系统{% endblock %}
+
+{% block active_page %}history{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>📋 检测历史</h1>
+        <p>查看您的所有检测记录</p>
+    </div>
+    
+    <div class="page-body">
+        <!-- 操作栏 -->
+        <div class="card">
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="exportReport()">
+                    📄 导出报告
+                </button>
+                <button class="btn btn-outline" onclick="loadHistory()">
+                    🔄 刷新
+                </button>
+            </div>
+        </div>
+        
+        <!-- 历史记录网格 -->
+        <div class="history-grid" id="history-grid">
+            <div class="spinner"></div>
+            <p style="text-align: center; grid-column: 1/-1; color: #888;">加载中...</p>
+        </div>
+        
+        <!-- 分页 -->
+        <div class="card" id="pagination" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span id="page-info">第 1 页，共 1 页</span>
+                <div class="btn-group">
+                    <button class="btn btn-outline" id="prev-btn" onclick="prevPage()">← 上一页</button>
+                    <button class="btn btn-outline" id="next-btn" onclick="nextPage()">下一页 →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 详情模态框 -->
+<div id="detail-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; overflow: auto;">
+    <div style="max-width: 900px; margin: 50px auto; background: white; border-radius: 15px; overflow: hidden;">
+        <div style="padding: 20px; background: #f8f9fa; display: flex; justify-content: space-between; align-items: center;">
+            <h3>检测详情</h3>
+            <button onclick="closeDetail()" style="background: none; border: none; font-size: 1.5em; cursor: pointer;">×</button>
+        </div>
+        <div style="padding: 20px;" id="detail-content">
+            <!-- 动态内容 -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentPage = 1;
+let totalPages = 1;
+let historyData = [];
+
+async function loadHistory(page = 1) {
+    try {
+        const res = await fetch(`/api/detection_history?page=${page}&per_page=12`);
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+            currentPage = data.page;
+            totalPages = data.total_pages;
+            historyData = data.records;
+            
+            renderHistory(data.records);
+            updatePagination(data);
+        }
+    } catch (e) {
+        showToast('加载失败', 'error');
+    }
+}
+
+function renderHistory(records) {
+    const grid = document.getElementById('history-grid');
+    
+    if (!records || records.length === 0) {
+        grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; color: #888; padding: 40px;">暂无历史记录</p>';
+        return;
+    }
+    
+    grid.innerHTML = records.map(r => {
+        const results = JSON.parse(r.results_summary || '{}');
+        return `
+            <div class="history-card" onclick="showDetail(${r.id})">
+                <img src="${r.result_path}" alt="${r.filename}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                        <div style="display: none; width: 100%; height: 150px; background: #f0f0f0; border-radius: 8px; align-items: center; justify-content: center; color: #aaa; font-size: 2em;">🍍</div>
+                <div class="history-card-body">
+                    <div class="filename" title="${r.filename}">${r.filename}</div>
+                    <div class="meta">
+                        🟢${results.ripe || 0} 🟡${results.semi_ripe || 0} 🔴${results.unripe || 0}
+                    </div>
+                    <div class="meta">${formatTime(r.created_at)}</div>
+                </div>
+                <button class="history-card-delete" onclick="event.stopPropagation(); deleteRecord(${r.id})">×</button>
+            </div>
+        `;
+    }).join('');
+}
+
+function updatePagination(data) {
+    const pagination = document.getElementById('pagination');
+    
+    if (data.total <= data.per_page) {
+        pagination.style.display = 'none';
+        return;
+    }
+    
+    pagination.style.display = 'block';
+    document.getElementById('page-info').textContent = `第 ${data.page} 页，共 ${data.total_pages} 页`;
+    document.getElementById('prev-btn').disabled = data.page <= 1;
+    document.getElementById('next-btn').disabled = data.page >= data.total_pages;
+}
+
+function prevPage() {
+    if (currentPage > 1) {
+        loadHistory(currentPage - 1);
+    }
+}
+
+function nextPage() {
+    if (currentPage < totalPages) {
+        loadHistory(currentPage + 1);
+    }
+}
+
+async function showDetail(id) {
+    try {
+        const res = await fetch(`/api/detection/${id}`);
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+            const r = data.record;
+            const results = JSON.parse(r.results_summary || '{}');
+            const detections = JSON.parse(r.detections_json || '[]');
+            
+            document.getElementById('detail-content').innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <h4 style="margin-bottom: 10px;">📷 原图</h4>
+                        <img src="${r.file_path}" style="width: 100%; border-radius: 10px;">
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom: 10px;">🎯 检测结果</h4>
+                        <img src="${r.result_path}" style="width: 100%; border-radius: 10px;">
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <div class="stats-grid">
+                        <div class="stat-card ripe">
+                            <div class="count">${results.ripe || 0}</div>
+                            <div class="label">成熟</div>
+                        </div>
+                        <div class="stat-card semi-ripe">
+                            <div class="count">${results.semi_ripe || 0}</div>
+                            <div class="label">半成熟</div>
+                        </div>
+                        <div class="stat-card unripe">
+                            <div class="count">${results.unripe || 0}</div>
+                            <div class="label">未成熟</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <p><strong>文件名：</strong>${r.filename}</p>
+                    <p><strong>检测时间：</strong>${formatTime(r.created_at)}</p>
+                    <p><strong>置信度阈值：</strong>${r.conf_threshold}</p>
+                    <p><strong>推理耗时：</strong>${(r.inference_time * 1000).toFixed(1)}ms</p>
+                </div>
+                
+                ${detections.length > 0 ? `
+                    <h4 style="margin-top: 20px;">检测详情</h4>
+                    <div class="detection-list">
+                        ${detections.map((d, i) => `
+                            <div class="detection-item">
+                                <div class="detection-color color-${d.class.toLowerCase().replace('_', '-')}"></div>
+                                <div class="detection-info">
+                                    <div class="detection-name">${i + 1}. ${d.class_cn}</div>
+                                    <div class="detection-confidence">置信度: ${(d.confidence * 100).toFixed(1)}%</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('detail-modal').style.display = 'block';
+        }
+    } catch (e) {
+        showToast('加载详情失败', 'error');
+    }
+}
+
+function closeDetail() {
+    document.getElementById('detail-modal').style.display = 'none';
+}
+
+async function deleteRecord(id) {
+    if (!confirm('确定要删除这条记录吗？')) return;
+    
+    try {
+        const res = await fetch(`/api/detection/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+            showToast('已删除', 'success');
+            loadHistory(currentPage);
+        } else {
+            showToast(data.error || '删除失败', 'error');
+        }
+    } catch (e) {
+        showToast('删除失败', 'error');
+    }
+}
+
+function exportCSV() {
+    window.location.href = '/api/detection/export?format=csv';
+}
+
+function exportJSON() {
+    window.location.href = '/api/detection/export?format=json';
+}
+function exportReport() {
+    window.location.href = '/api/detection/export?format=report';
+}
+
+// 点击模态框外部关闭
+document.getElementById('detail-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'detail-modal') {
+        closeDetail();
+    }
+});
+
+// 检查登录并加载
+document.addEventListener('DOMContentLoaded', async () => {
+    await checkAuth();
+    loadHistory();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,552 @@
+{% extends "base.html" %}
+
+{% block title %}上传检测 - 菠萝成熟度检测系统{% endblock %}
+
+{% block active_page %}upload{% endblock %}
+
+{% block content %}
+<style>
+.upload-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
+    background: #e9ecef;
+    border-radius: 12px;
+    padding: 5px;
+}
+.upload-tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 600;
+    color: #666;
+    transition: all 0.3s;
+}
+.upload-tab.active {
+    background: white;
+    color: #FF6B6B;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <h1 id="upload-page-title">📤 图片上传检测</h1>
+        <p id="upload-page-subtitle">上传菠萝图片，系统将自动识别成熟度</p>
+    </div>
+
+    <div class="page-body">
+        <!-- 上传模式切换 -->
+        <div class="upload-tabs">
+            <button class="upload-tab active" onclick="switchTab('image')" id="tab-image">📷 图片检测</button>
+            <button class="upload-tab" onclick="switchTab('video')" id="tab-video">🎬 视频检测</button>
+            <button class="upload-tab" onclick="switchTab('camera')" id="tab-camera">📷 摄像头</button>
+        </div>
+
+        <!-- ========== 图片检测 ========== -->
+        <div class="tab-content active" id="content-image">
+
+            <!-- 设置面板 -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">⚙️ 检测设置</span>
+                </div>
+                <div class="settings-section">
+                    <div class="form-group">
+                        <label>置信度阈值</label>
+                        <div class="slider-container">
+                            <input type="range" id="conf-threshold" min="0.05" max="0.9" step="0.05" value="0.25">
+                            <span class="slider-value" id="conf-value">0.25</span>
+                        </div>
+                        <small style="color: #888;">阈值越低，检测越敏感；阈值越高，检测越严格</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="show-labels" checked> 显示类别标签
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="show-conf" checked> 显示置信度
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 上传区域 -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">📤 上传图片</span>
+                </div>
+                <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                    <div class="upload-icon">🖼️</div>
+                    <h3>点击选择图片或拖拽到此处</h3>
+                    <p>支持 JPG、PNG 格式，文件大小不超过 10MB</p>
+                    <input type="file" id="file-input" accept="image/jpeg,image/png,image/jpg" style="display: none;">
+                    <div class="upload-hint" id="file-hint">或者点击选择文件</div>
+                </div>
+
+                <!-- 图片预览 -->
+                <div id="preview-section" style="display: none; margin-top: 20px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h4 style="margin-bottom: 10px;">📷 原图</h4>
+                            <img id="preview-original" style="width: 100%; border-radius: 10px;">
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 10px;">🎯 检测结果</h4>
+                            <div id="preview-result-placeholder" style="background: #f0f0f0; height: 300px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #888;">
+                                等待检测...
+                            </div>
+                            <img id="preview-result" style="width: 100%; border-radius: 10px; display: none;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-top: 20px;">
+                    <button class="btn btn-primary" id="detect-btn" onclick="startDetection()" disabled>
+                        🔍 开始检测
+                    </button>
+                    <button class="btn btn-outline" onclick="resetUpload()">
+                        🔄 重置
+                    </button>
+                </div>
+            </div>
+
+            <!-- 检测结果 -->
+            <div class="card" id="result-card" style="display: none;">
+                <div class="card-header">
+                    <span class="card-title">📊 检测结果</span>
+                    <span id="inference-time"></span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card ripe">
+                        <div class="count" id="result-ripe">0</div>
+                        <div class="label">成熟</div>
+                    </div>
+                    <div class="stat-card semi-ripe">
+                        <div class="count" id="result-semi">0</div>
+                        <div class="label">半成熟</div>
+                    </div>
+                    <div class="stat-card unripe">
+                        <div class="count" id="result-unripe">0</div>
+                        <div class="label">未成熟</div>
+                    </div>
+                </div>
+
+                <div id="result-summary" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                </div>
+
+                <h4 style="margin: 20px 0 15px;">📋 检测详情</h4>
+                <div class="detection-list" id="detection-list">
+                    <div style="text-align: center; color: #888; padding: 20px;">暂无检测结果</div>
+                </div>
+
+                <div class="btn-group" style="margin-top: 20px;">
+                    <button class="btn btn-success" onclick="downloadResult()">
+                        💾 下载结果
+                    </button>
+                    <a href="/history" class="btn btn-secondary">📋 查看历史</a>
+                </div>
+            </div>
+        </div>
+        <!-- ========== /图片检测 ========== -->
+
+
+        <!-- ========== 视频检测 ========== -->
+        <div class="tab-content" id="content-video">
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">⚙️ 检测设置</span>
+                </div>
+                <div class="settings-section">
+                    <div class="form-group">
+                        <label>置信度阈值</label>
+                        <div class="slider-container">
+                            <input type="range" id="video-conf-threshold" min="0.05" max="0.9" step="0.05" value="0.25">
+                            <span class="slider-value" id="video-conf-value">0.25</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>采样间隔（帧）</label>
+                        <div class="slider-container">
+                            <input type="range" id="video-sample-interval" min="5" max="30" step="5" value="10">
+                            <span class="slider-value" id="video-sample-value">10</span>
+                        </div>
+                        <small style="color: #888;">每隔多少帧检测一次，值越小越精确但越慢</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">🎬 上传视频</span>
+                </div>
+                <div class="upload-area" id="video-upload-area" onclick="document.getElementById('video-file-input').click()">
+                    <div class="upload-icon">🎥</div>
+                    <h3>点击选择视频或拖拽到此处</h3>
+                    <p>支持 MP4、AVI 格式，文件大小不超过 100MB</p>
+                    <input type="file" id="video-file-input" accept="video/mp4,video/avi,video/x-msvideo" style="display: none;">
+                    <div class="upload-hint" id="video-file-hint">或者点击选择文件</div>
+                </div>
+
+                <div id="video-preview-section" style="display: none; margin-top: 20px;">
+                    <video id="video-preview" controls style="width: 100%; border-radius: 10px; max-height: 400px;"></video>
+                </div>
+
+                <div class="btn-group" style="margin-top: 20px;">
+                    <button class="btn btn-primary" id="video-detect-btn" onclick="startVideoDetection()" disabled>
+                        🎬 开始检测
+                    </button>
+                    <button class="btn btn-outline" onclick="resetVideoUpload()">
+                        🔄 重置
+                    </button>
+                </div>
+            </div>
+
+            <div class="card" id="video-result-card" style="display: none;">
+                <div class="card-header">
+                    <span class="card-title">📊 检测结果</span>
+                    <span id="video-inference-time"></span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card ripe">
+                        <div class="count" id="video-result-ripe">0</div>
+                        <div class="label">成熟</div>
+                    </div>
+                    <div class="stat-card semi-ripe">
+                        <div class="count" id="video-result-semi">0</div>
+                        <div class="label">半成熟</div>
+                    </div>
+                    <div class="stat-card unripe">
+                        <div class="count" id="video-result-unripe">0</div>
+                        <div class="label">未成熟</div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <p id="video-result-summary"></p>
+                    <p style="color: #888; font-size: 0.9em; margin-top: 5px;" id="video-frames-info"></p>
+                </div>
+                <div class="btn-group" style="margin-top: 20px;">
+                    <a id="video-download-btn" class="btn btn-success" href="#" download>💾 下载结果视频</a>
+                    <a href="/history" class="btn btn-secondary">📋 查看历史</a>
+                </div>
+            </div>
+        </div>
+        <!-- ========== /视频检测 ========== -->
+
+        <!-- ========== 摄像头检测 ========== -->
+        <div class="tab-content" id="content-camera">
+            <div class="card" style="text-align:center; padding: 40px;">
+                <div style="font-size: 4em; margin-bottom: 15px;">📷</div>
+                <h3>实时摄像头检测</h3>
+                <p style="color: #888; margin: 15px 0;">开启摄像头，实时识别菠萝成熟度</p>
+                <a href="/camera" class="btn btn-primary" style="padding: 15px 40px; font-size: 1.1em;">
+                    🎬 打开摄像头检测
+                </a>
+            </div>
+        </div>
+        <!-- ========== /摄像头检测 ========== -->
+
+    </div>
+</div>
+
+<!-- 加载动画 -->
+<div class="loading-overlay" id="loading" style="display: none;">
+    <div class="spinner"></div>
+    <p style="margin-top: 20px; font-size: 1.2em;">正在检测中...</p>
+    <p id="loading-progress" style="color: #888; margin-top: 10px;">推理耗时: 计算中...</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ========== 图片检测 ==========
+let currentFile = null;
+let currentResult = null;
+
+// 置信度滑块
+document.getElementById('conf-threshold').addEventListener('input', (e) => {
+    document.getElementById('conf-value').textContent = parseFloat(e.target.value).toFixed(2);
+});
+
+// 文件选择
+document.getElementById('file-input').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+// 拖拽上传
+const uploadArea = document.getElementById('upload-area');
+uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', (e) => { e.preventDefault(); uploadArea.classList.remove('dragover'); });
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(file) {
+    if (!file.type.match(/^image\/(jpeg|png|jpg)$/)) {
+        showToast('请上传 JPG 或 PNG 格式的图片', 'error');
+        return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+        showToast('图片大小不能超过 10MB', 'error');
+        return;
+    }
+    currentFile = file;
+    document.getElementById('file-hint').textContent = '已选择: ' + file.name;
+    document.getElementById('detect-btn').disabled = false;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        document.getElementById('preview-original').src = e.target.result;
+        document.getElementById('preview-section').style.display = 'block';
+        document.getElementById('result-card').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+async function startDetection() {
+    if (!currentFile) {
+        showToast('请先选择图片', 'error');
+        return;
+    }
+    const btn = document.getElementById('detect-btn');
+    btn.disabled = true;
+    btn.innerHTML = '⏳ 检测中...';
+    document.getElementById('loading').style.display = 'flex';
+    document.getElementById('preview-result').style.display = 'none';
+    document.getElementById('preview-result-placeholder').style.display = 'flex';
+
+    const formData = new FormData();
+    formData.append('file', currentFile);
+    formData.append('conf_threshold', document.getElementById('conf-threshold').value);
+
+    try {
+        const res = await fetch('/api/detect', { method: 'POST', body: formData });
+        const data = await res.json();
+        document.getElementById('loading').style.display = 'none';
+        btn.disabled = false;
+        btn.innerHTML = '🔍 开始检测';
+
+        if (data.status === 'success') {
+            currentResult = data;
+            document.getElementById('preview-result').src = data.result_path;
+            document.getElementById('preview-result').style.display = 'block';
+            document.getElementById('preview-result-placeholder').style.display = 'none';
+            document.getElementById('result-ripe').textContent = data.results.ripe;
+            document.getElementById('result-semi').textContent = data.results.semi_ripe;
+            document.getElementById('result-unripe').textContent = data.results.unripe;
+            document.getElementById('inference-time').textContent = '⚡ 推理耗时: ' + (data.inference_time * 1000).toFixed(1) + 'ms';
+            document.getElementById('loading-progress').textContent = '推理耗时: ' + (data.inference_time * 1000).toFixed(1) + 'ms';
+            const total = data.results.ripe + data.results.semi_ripe + data.results.unripe;
+            document.getElementById('result-summary').innerHTML =
+                '<strong>📋 检测摘要：</strong>共检测到 <strong>' + total + '</strong> 个菠萝，其中' +
+                ' <span style="color:#4CAF50;">成熟 ' + data.results.ripe + ' 个</span>、' +
+                '<span style="color:#FF9800;">半成熟 ' + data.results.semi_ripe + ' 个</span>、' +
+                '<span style="color:#f44336;">未成熟 ' + data.results.unripe + ' 个</span>';
+            const listEl = document.getElementById('detection-list');
+            if (data.detections && data.detections.length > 0) {
+                listEl.innerHTML = data.detections.map((d, i) =>
+                    '<div class="detection-item">' +
+                    '<div class="detection-color color-' + d.class.toLowerCase().replace('_', '-') + '"></div>' +
+                    '<div class="detection-info">' +
+                    '<div class="detection-name">' + (i+1) + '. ' + d.class_cn + '</div>' +
+                    '<div class="detection-confidence">置信度: ' + (d.confidence * 100).toFixed(1) + '%</div>' +
+                    '</div>' +
+                    '<div class="detection-bbox">x:' + d.bbox[0] + ' y:' + d.bbox[1] + '</div>' +
+                    '</div>'
+                ).join('');
+            } else {
+                listEl.innerHTML = '<div style="text-align:center;color:#888;padding:20px;">未检测到菠萝</div>';
+            }
+            document.getElementById('result-card').style.display = 'block';
+            showToast('检测完成！发现 ' + total + ' 个菠萝', 'success');
+        } else {
+            showToast(data.error || '检测失败', 'error');
+        }
+    } catch (e) {
+        document.getElementById('loading').style.display = 'none';
+        btn.disabled = false;
+        btn.innerHTML = '🔍 开始检测';
+        showToast('网络错误', 'error');
+    }
+}
+
+function resetUpload() {
+    currentFile = null;
+    currentResult = null;
+    document.getElementById('file-input').value = '';
+    document.getElementById('file-hint').textContent = '或者点击选择文件';
+    document.getElementById('detect-btn').disabled = true;
+    document.getElementById('preview-section').style.display = 'none';
+    document.getElementById('result-card').style.display = 'none';
+}
+
+function downloadResult() {
+    if (!currentResult || !currentResult.result_path) {
+        showToast('没有可下载的结果', 'error');
+        return;
+    }
+    const link = document.createElement('a');
+    link.href = currentResult.result_path;
+    link.download = 'detected_' + currentFile.name;
+    link.click();
+}
+
+// ========== 视频检测 ==========
+let currentVideoFile = null;
+let currentVideoResult = null;
+
+function switchTab(tab) {
+    document.querySelectorAll('.upload-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    const tabEl = document.getElementById('tab-' + tab);
+    const contentEl = document.getElementById('content-' + tab);
+    if (tabEl) tabEl.classList.add('active');
+    if (contentEl) contentEl.classList.add('active');
+
+    // 同步更新页头标题文案
+    const titleEl = document.getElementById('upload-page-title');
+    const subtitleEl = document.getElementById('upload-page-subtitle');
+    if (!titleEl || !subtitleEl) return;
+
+    const headerMap = {
+        image: {
+            title: '📤 图片上传检测',
+            subtitle: '上传菠萝图片，系统将自动识别成熟度'
+        },
+        video: {
+            title: '🎬 视频上传检测',
+            subtitle: '上传菠萝视频，系统将自动识别成熟度'
+        },
+        camera: {
+            title: '📷 摄像头检测',
+            subtitle: '调用本地摄像头，进行实时成熟度识别'
+        }
+    };
+
+    const header = headerMap[tab] || headerMap.image;
+    titleEl.textContent = header.title;
+    subtitleEl.textContent = header.subtitle;
+}
+
+document.getElementById('video-conf-threshold').addEventListener('input', (e) => {
+    document.getElementById('video-conf-value').textContent = parseFloat(e.target.value).toFixed(2);
+});
+document.getElementById('video-sample-interval').addEventListener('input', (e) => {
+    document.getElementById('video-sample-value').textContent = e.target.value;
+});
+
+document.getElementById('video-file-input').addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) handleVideoFile(e.target.files[0]);
+});
+
+const videoUploadArea = document.getElementById('video-upload-area');
+videoUploadArea.addEventListener('dragover', (e) => { e.preventDefault(); videoUploadArea.classList.add('dragover'); });
+videoUploadArea.addEventListener('dragleave', (e) => { e.preventDefault(); videoUploadArea.classList.remove('dragover'); });
+videoUploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    videoUploadArea.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleVideoFile(e.dataTransfer.files[0]);
+});
+
+function handleVideoFile(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['mp4', 'avi'].includes(ext)) {
+        showToast('请上传 MP4 或 AVI 格式的视频', 'error');
+        return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+        showToast('视频大小不能超过 100MB', 'error');
+        return;
+    }
+    currentVideoFile = file;
+    document.getElementById('video-file-hint').textContent = '已选择: ' + file.name;
+    document.getElementById('video-detect-btn').disabled = false;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        document.getElementById('video-preview').src = e.target.result;
+        document.getElementById('video-preview-section').style.display = 'block';
+        document.getElementById('video-result-card').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+}
+
+async function startVideoDetection() {
+    if (!currentVideoFile) {
+        showToast('请先选择视频', 'error');
+        return;
+    }
+    const btn = document.getElementById('video-detect-btn');
+    btn.disabled = true;
+    btn.innerHTML = '⏳ 检测中...';
+    document.getElementById('loading').style.display = 'flex';
+    const formData = new FormData();
+    formData.append('file', currentVideoFile);
+    formData.append('conf_threshold', document.getElementById('video-conf-threshold').value);
+    formData.append('sample_interval', document.getElementById('video-sample-interval').value);
+    try {
+        const res = await fetch('/api/detect/video', { method: 'POST', body: formData });
+        const data = await res.json();
+        document.getElementById('loading').style.display = 'none';
+        btn.disabled = false;
+        btn.innerHTML = '🎬 开始检测';
+        if (data.status === 'success') {
+            currentVideoResult = data;
+            document.getElementById('video-result-ripe').textContent = data.results.ripe || 0;
+            document.getElementById('video-result-semi').textContent = data.results.semi_ripe || 0;
+            document.getElementById('video-result-unripe').textContent = data.results.unripe || 0;
+            document.getElementById('video-inference-time').textContent = '⚡ 推理耗时: ' + (data.inference_time * 1000).toFixed(1) + 'ms';
+            const total = (data.results.ripe||0) + (data.results.semi_ripe||0) + (data.results.unripe||0);
+            document.getElementById('video-result-summary').innerHTML =
+                '<strong>📋 检测摘要：</strong>共检测到 <strong>' + total + '</strong> 个菠萝，其中' +
+                ' <span style="color:#4CAF50;">成熟 ' + (data.results.ripe||0) + ' 个</span>、' +
+                '<span style="color:#FF9800;">半成熟 ' + (data.results.semi_ripe||0) + ' 个</span>、' +
+                '<span style="color:#f44336;">未成熟 ' + (data.results.unripe||0) + ' 个</span>';
+            document.getElementById('video-frames-info').textContent = '总帧数: ' + data.total_frames + ' | 检测帧数: ' + data.sampled_frames;
+            document.getElementById('video-download-btn').href = data.result_path;
+            document.getElementById('video-download-btn').download = 'detected_' + currentVideoFile.name;
+            document.getElementById('video-result-card').style.display = 'block';
+            showToast('视频检测完成！', 'success');
+        } else {
+            showToast(data.error || '检测失败', 'error');
+        }
+    } catch (e) {
+        document.getElementById('loading').style.display = 'none';
+        btn.disabled = false;
+        btn.innerHTML = '🎬 开始检测';
+        showToast('网络错误', 'error');
+    }
+}
+
+function resetVideoUpload() {
+    currentVideoFile = null;
+    currentVideoResult = null;
+    document.getElementById('video-file-input').value = '';
+    document.getElementById('video-file-hint').textContent = '或者点击选择文件';
+    document.getElementById('video-detect-btn').disabled = true;
+    document.getElementById('video-preview-section').style.display = 'none';
+    document.getElementById('video-result-card').style.display = 'none';
+}
+
+// ========== 初始化 ==========
+document.addEventListener('DOMContentLoaded', () => {
+    checkAuth();
+    // URL参数自动切换Tab
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    if (mode === 'video') switchTab('video');
+    else switchTab('image');
+});
+</script>
+{% endblock %}

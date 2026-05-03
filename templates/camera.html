@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}摄像头实时检测 - 菠萝成熟度检测系统{% endblock %}
+
+{% block content %}
+<style>
+.camera-container {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+}
+@media (max-width: 900px) {
+    .camera-container { grid-template-columns: 1fr; }
+}
+.camera-live {
+    background: #000;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+}
+.camera-live img {
+    width: 100%;
+    display: block;
+}
+.camera-off-placeholder {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #d9d9d9;
+    color: #666;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1em;
+    font-weight: 600;
+}
+.camera-placeholder {
+    background: #1a1a2e;
+    aspect-ratio: 4/3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 1.2em;
+}
+.camera-status {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.6);
+    color: #0f0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-family: monospace;
+}
+.camera-controls {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+}
+.camera-controls .btn {
+    font-size: 0.9em;
+    padding: 10px 20px;
+}
+.stats-panel {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+.stats-panel h3 {
+    margin-bottom: 15px;
+    color: #333;
+}
+.live-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+.live-stat {
+    text-align: center;
+    padding: 12px 8px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+}
+.live-stat.ripe { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+.live-stat.semi { background: linear-gradient(135deg, #FF9800, #F57C00); }
+.live-stat.unripe { background: linear-gradient(135deg, #f44336, #d32f2f); }
+.live-stat .num { font-size: 1.8em; }
+.live-stat .lbl { font-size: 0.75em; opacity: 0.9; }
+.conf-bar {
+    background: #e9ecef;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+}
+.conf-bar-label { font-size: 0.85em; color: #666; margin-bottom: 5px; }
+.conf-bar-track {
+    background: #dee2e6;
+    border-radius: 4px;
+    height: 8px;
+    overflow: hidden;
+}
+.conf-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B6B, #667eea);
+    border-radius: 4px;
+    transition: width 0.3s;
+}
+.detection-list-panel {
+    max-height: 250px;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+.detection-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 0.9em;
+}
+.dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.dot.ripe { background: #4CAF50; }
+.dot.semi { background: #FF9800; }
+.dot.unripe { background: #f44336; }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <h1>📷 摄像头实时检测</h1>
+        <p>开启摄像头，实时识别菠萝成熟度</p>
+    </div>
+
+    <div class="page-body">
+        <div class="camera-container">
+            <!-- 视频区 -->
+            <div class="camera-live">
+                <img id="camera-stream" src="{{ url_for('camera_feed') }}" alt="Camera Feed">
+                <div class="camera-off-placeholder" id="camera-off-placeholder">摄像头已关闭</div>
+                <div class="camera-status" id="live-indicator">● 连接中...</div>
+                <div class="camera-controls">
+                    <button class="btn btn-success" id="capture-btn" onclick="captureFrame()">📸 抓拍</button>
+                    <button class="btn btn-outline" id="camera-toggle-btn" onclick="toggleCameraStream()">⏹ 关闭摄像头</button>
+                    <button class="btn btn-outline" onclick="toggleFullscreen()">⛶ 全屏</button>
+                </div>
+            </div>
+
+            <!-- 统计面板 -->
+            <div class="stats-panel">
+                <h3>📊 实时统计</h3>
+                <div class="live-stats">
+                    <div class="live-stat ripe">
+                        <div class="num" id="stat-ripe">0</div>
+                        <div class="lbl">成熟</div>
+                    </div>
+                    <div class="live-stat semi">
+                        <div class="num" id="stat-semi">0</div>
+                        <div class="lbl">半成熟</div>
+                    </div>
+                    <div class="live-stat unripe">
+                        <div class="num" id="stat-unripe">0</div>
+                        <div class="lbl">未成熟</div>
+                    </div>
+                </div>
+
+                <div class="conf-bar">
+                    <div class="conf-bar-label">平均置信度 <span id="avg-conf">0%</span></div>
+                    <div class="conf-bar-track">
+                        <div class="conf-bar-fill" id="conf-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <h4 style="margin-top: 15px; font-size: 0.95em;">🔍 检测详情</h4>
+                <div class="detection-list-panel" id="detection-list">
+                    <div style="color: #aaa; text-align: center; padding: 20px; font-size: 0.9em;">暂无检测</div>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="captureFrame()">
+                    📸 抓拍并保存记录
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="capture-toast" style="display:none;position:fixed;bottom:30px;right:30px;background:#4CAF50;color:white;padding:15px 25px;border-radius:10px;z-index:2000;box-shadow:0 5px 20px rgba(0,0,0,0.3);">
+    ✅ 已抓拍并保存记录
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const cameraStreamEl = document.getElementById('camera-stream');
+const liveIndicatorEl = document.getElementById('live-indicator');
+const cameraToggleBtnEl = document.getElementById('camera-toggle-btn');
+const cameraOffPlaceholderEl = document.getElementById('camera-off-placeholder');
+const captureBtnEl = document.getElementById('capture-btn');
+const cameraFeedUrl = "{{ url_for('camera_feed') }}";
+let cameraEnabled = true;
+
+// 页面初始状态：默认开启摄像头，隐藏灰色占位层
+cameraStreamEl.style.display = 'block';
+cameraOffPlaceholderEl.style.display = 'none';
+captureBtnEl.disabled = false;
+cameraToggleBtnEl.textContent = '⏹ 关闭摄像头';
+liveIndicatorEl.textContent = '● 连接中...';
+liveIndicatorEl.style.color = '#0f0';
+
+// 视频流连接状态
+cameraStreamEl.onload = function() {
+    if (!cameraEnabled) return;
+    liveIndicatorEl.textContent = '● 实时';
+    liveIndicatorEl.style.color = '#0f0';
+};
+cameraStreamEl.onerror = function() {
+    if (!cameraEnabled) return;
+    liveIndicatorEl.textContent = '● 无摄像头';
+    liveIndicatorEl.style.color = '#f00';
+};
+
+// 定时拉取统计
+async function fetchCameraStats() {
+    if (!cameraEnabled) return;
+    try {
+        const res = await fetch('/api/camera/stats');
+        const data = await res.json();
+        if (data.status === 'success') {
+            document.getElementById('stat-ripe').textContent = data.ripe;
+            document.getElementById('stat-semi').textContent = data.semi_ripe;
+            document.getElementById('stat-unripe').textContent = data.unripe;
+            const confPct = Math.round(data.avg_confidence * 100);
+            document.getElementById('avg-conf').textContent = confPct + '%';
+            document.getElementById('conf-fill').style.width = confPct + '%';
+
+            // 检测列表
+            const listEl = document.getElementById('detection-list');
+            if (data.detections && data.detections.length > 0) {
+                listEl.innerHTML = data.detections.map((d, i) => {
+                    const cls = d.class === 'Ripe' ? 'ripe' : d.class === 'Semi_Ripe' ? 'semi' : 'unripe';
+                    const cn = d.class === 'Ripe' ? '成熟' : d.class === 'Semi_Ripe' ? '半成熟' : '未成熟';
+                    return `<div class="detection-mini">
+                        <div class="dot ${cls}"></div>
+                        <span>${i+1}. Pineapple-${cn}</span>
+                        <span style="margin-left:auto;color:#888;">${(d.confidence*100).toFixed(0)}%</span>
+                    </div>`;
+                }).join('');
+            } else {
+                listEl.innerHTML = '<div style="color:#aaa;text-align:center;padding:20px;font-size:0.9em;">未检测到菠萝</div>';
+            }
+        }
+    } catch (e) {
+        // 静默
+    }
+}
+
+async function toggleCameraStream() {
+    if (cameraEnabled) {
+        try {
+            const res = await fetch('/api/camera/stop', { method: 'POST' });
+            const data = await res.json();
+            if (data.status !== 'success') {
+                showToast(data.error || '关闭摄像头失败', 'error');
+                return;
+            }
+            cameraEnabled = false;
+            cameraStreamEl.src = '';
+            cameraStreamEl.style.display = 'none';
+            cameraOffPlaceholderEl.style.display = 'flex';
+            liveIndicatorEl.textContent = '● 已关闭';
+            liveIndicatorEl.style.color = '#ff9800';
+            cameraToggleBtnEl.textContent = '▶ 开启摄像头';
+            captureBtnEl.disabled = true;
+            showToast('摄像头已关闭', 'success');
+        } catch (e) {
+            showToast('网络错误', 'error');
+        }
+    } else {
+        cameraEnabled = true;
+        cameraStreamEl.style.display = 'block';
+        cameraOffPlaceholderEl.style.display = 'none';
+        cameraStreamEl.src = cameraFeedUrl + '?t=' + Date.now();
+        liveIndicatorEl.textContent = '● 连接中...';
+        liveIndicatorEl.style.color = '#0f0';
+        cameraToggleBtnEl.textContent = '⏹ 关闭摄像头';
+        captureBtnEl.disabled = false;
+    }
+}
+
+function stopCameraOnLeave() {
+    if (!cameraEnabled) return;
+    cameraEnabled = false;
+    cameraStreamEl.src = '';
+    cameraStreamEl.style.display = 'none';
+    cameraOffPlaceholderEl.style.display = 'flex';
+    captureBtnEl.disabled = true;
+    liveIndicatorEl.textContent = '● 已关闭';
+    liveIndicatorEl.style.color = '#ff9800';
+    cameraToggleBtnEl.textContent = '▶ 开启摄像头';
+    navigator.sendBeacon('/api/camera/stop');
+}
+
+window.addEventListener('beforeunload', stopCameraOnLeave);
+
+setInterval(fetchCameraStats, 800);
+fetchCameraStats();
+
+// 抓拍
+async function captureFrame() {
+    try {
+        const res = await fetch('/api/camera/capture', { method: 'POST' });
+        const data = await res.json();
+        if (data.status === 'success') {
+            showCaptureToast();
+        } else {
+            showToast(data.error || '抓拍失败', 'error');
+        }
+    } catch (e) {
+        showToast('网络错误', 'error');
+    }
+}
+
+function showCaptureToast() {
+    const t = document.getElementById('capture-toast');
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+// 全屏
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.querySelector('.camera-live').requestFullscreen();
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => { checkAuth(); });
+</script>
+{% endblock %}

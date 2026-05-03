@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}使用说明 - 菠萝成熟度检测系统{% endblock %}
+
+{% block active_page %}help{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>📖 使用说明</h1>
+        <p>快速上手菠萝成熟度检测系统</p>
+    </div>
+    
+    <div class="page-body">
+        <!-- 快速开始 -->
+        <div class="help-section">
+            <h2>🚀 快速开始</h2>
+            <ol>
+                <li><strong>注册/登录</strong>：首次使用需要先注册账户或使用管理员账号登录</li>
+                <li><strong>上传图片</strong>：点击"上传检测"页面，选择或拖拽菠萝图片</li>
+                <li><strong>调整参数</strong>：可设置置信度阈值（默认0.25）</li>
+                <li><strong>开始检测</strong>：点击"开始检测"按钮，等待结果</li>
+                <li><strong>查看结果</strong>：检测完成后查看结果图和详细数据</li>
+                <li><strong>下载保存</strong>：可下载检测结果图片或导出历史记录</li>
+            </ol>
+        </div>
+        
+        <!-- 成熟度等级 -->
+        <div class="help-section">
+            <h2>🍍 成熟度等级说明</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                <div style="background: #e8f5e9; padding: 15px; border-radius: 10px;">
+                    <h4 style="color: #4CAF50;">🟢 成熟 (Ripe)</h4>
+                    <p>菠萝已经完全成熟，果皮呈金黄色，适合食用</p>
+                </div>
+                <div style="background: #fff3e0; padding: 15px; border-radius: 10px;">
+                    <h4 style="color: #FF9800;">🟡 半成熟 (Semi-Ripe)</h4>
+                    <p>菠萝正在成熟过程中，果皮部分转黄，需放置后食用</p>
+                </div>
+                <div style="background: #ffebee; padding: 15px; border-radius: 10px;">
+                    <h4 style="color: #f44336;">🔴 未成熟 (Un-Ripe)</h4>
+                    <p>菠萝尚未成熟，果皮呈绿色，口感较酸</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 置信度设置 -->
+        <div class="help-section">
+            <h2>⚙️ 置信度阈值设置</h2>
+            <p>置信度阈值决定了检测的严格程度：</p>
+            <table style="margin-top: 15px; width: 100%;">
+                <tr>
+                    <th>阈值</th>
+                    <th>效果</th>
+                    <th>适用场景</th>
+                </tr>
+                <tr>
+                    <td>0.15 - 0.25</td>
+                    <td>检测更敏感，可能有误检</td>
+                    <td>需要检测所有可能的菠萝</td>
+                </tr>
+                <tr>
+                    <td>0.25 - 0.40</td>
+                    <td>平衡模式（推荐）</td>
+                    <td>日常使用</td>
+                </tr>
+                <tr>
+                    <td>0.40 - 0.60</td>
+                    <td>检测更严格，可能漏检</td>
+                    <td>需要高准确性结果</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- 常见问题 -->
+        <div class="help-section">
+            <h2>❓ 常见问题</h2>
+            
+            <div style="margin-top: 15px;">
+                <h4>Q: 支持哪些图片格式？</h4>
+                <p style="color: #666; margin-left: 20px;">A: 支持 JPG、JPEG、PNG 格式，文件大小不超过 10MB</p>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <h4>Q: 检测速度如何？</h4>
+                <p style="color: #666; margin-left: 20px;">A: 得益于 YOLOv8n 轻量化模型，单张图片推理时间通常在 50-200ms</p>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <h4>Q: 如何提高检测准确性？</h4>
+                <p style="color: #666; margin-left: 20px;">A: 1) 使用清晰、光照良好的图片；2) 调整置信度阈值；3) 确保菠萝在图片中占比适中</p>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <h4>Q: 历史记录会保存多久？</h4>
+                <p style="color: #666; margin-left: 20px;">A: 历史记录会永久保存，直到您手动删除或导出</p>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <h4>Q: 如何导出检测数据？</h4>
+                <p style="color: #666; margin-left: 20px;">A: 在"历史记录"页面点击"导出CSV"或"导出JSON"按钮即可</p>
+            </div>
+        </div>
+        
+        <!-- 操作提示 -->
+        <div class="help-section">
+            <h2>💡 实用技巧</h2>
+            <ul style="margin-top: 10px; line-height: 2;">
+                <li>批量检测：可以多次上传图片，每张都会保存到历史记录</li>
+                <li>拖拽上传：除了点击选择，也可以直接拖拽图片到上传区域</li>
+                <li>调整视图：在设置中可以开关检测框、标签的显示</li>
+                <li>查看详情：点击历史记录卡片可以查看完整的检测信息</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
